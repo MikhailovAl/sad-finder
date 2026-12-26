@@ -1,12 +1,12 @@
 #!/bin/bash
-# Builds "Sad Finder.app" and SadFinder.zip in dist/.
+# Builds sad-finder.app and SadFinder.zip in dist/.
 # Set SIGN_ID to sign with your own certificate.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 build=$(mktemp -d)
 trap 'rm -rf "$build"' EXIT
-app="$build/Sad Finder.app"
+app="$build/sad-finder.app"
 binary="$app/Contents/MacOS/SadFinder"
 iconset="$build/AppIcon.iconset"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$iconset" dist
@@ -32,7 +32,7 @@ iconutil -c icns "$iconset" -o "$app/Contents/Resources/AppIcon.icns"
 cp Resources/Info.plist "$app/Contents/"
 codesign --force --sign "${SIGN_ID:--}" --options runtime "$app" 2>/dev/null
 codesign --verify --strict "$app"
-rm -rf "dist/Sad Finder.app" dist/SadFinder.zip
+rm -rf "dist/sad-finder.app" dist/SadFinder.zip
 cp -R "$app" dist/
 ditto -c -k --norsrc --noextattr --keepParent "$app" dist/SadFinder.zip
-echo "Built dist/Sad Finder.app and dist/SadFinder.zip"
+echo "Built dist/sad-finder.app and dist/SadFinder.zip"

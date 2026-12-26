@@ -18,11 +18,11 @@ While you search, the menu counts the time and shows a short kind message. There
 
 <p align="center"><img src="images/settings.png" width="380" alt="Settings: the start date, open at login, show in menu bar, and the I found a job button"></p>
 
-Set the date you started looking, open the app at login, or hide the menu bar icon. If the icon is hidden, open Sad Finder again to get back to the settings.
+Set the date you started looking, open the app at login, or hide the menu bar icon. If the icon is hidden, open sad-finder again to get back to the settings.
 
 ## Install
 
-1. Download and unzip [SadFinder.zip](https://github.com/MikhailovAl/sad-finder/releases/latest/download/SadFinder.zip), then move **Sad Finder** to Applications.
+1. Download and unzip [SadFinder.zip](https://github.com/MikhailovAl/sad-finder/releases/latest/download/SadFinder.zip), then move **sad-finder** to Applications.
 2. Open it. macOS will say it could not verify the app. Click **Done**.
 3. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. You only do this once.
 
@@ -36,7 +36,7 @@ An app built on your own Mac opens without the warning. You need the Xcode comma
 git clone https://github.com/MikhailovAl/sad-finder.git
 cd sad-finder
 ./build.sh
-open "dist/Sad Finder.app"
+open dist/sad-finder.app
 ```
 
 ## Is it safe?

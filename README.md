@@ -68,19 +68,9 @@ The code is short, so you can check for yourself.
 
 When an app changes its own Dock icon, macOS sends the Dock an image and the number of the running app. sad-finder sends the same message with Finder's number. The Dock draws the icon itself, so it moves with every Dock animation.
 
-## Compatibility
+[Tested](https://github.com/MikhailovAl/sad-finder/actions/workflows/test.yml) on macOS 15 Sequoia and macOS 26 Tahoe.
 
-| macOS | Apple silicon | Intel |
-|---|---|---|
-| 26 Tahoe | ✅ Tested | ✅ Dock icon change tested |
-| 15 Sequoia | ✅ Tested | ✅ Tested |
-| 14 and earlier | Not supported | Not supported |
-
-Every change is [tested on real macOS 15 and 26](https://github.com/MikhailovAl/sad-finder/actions/workflows/test.yml): the test opens the app, checks on a screenshot that the Finder icon has changed, quits the app and checks that the smile is back.
-
-**If Finder stays sad** after a crash or a force quit, run `killall Dock`.
-
-**If a new macOS changes the Finder icon** so that the app cannot find the smile, it tells you and quits. The Dock message is not documented by Apple, so a future update may need a new version of the app.
+If Finder stays sad after a crash, run `killall Dock`.
 
 ## Buy me a coffee
 

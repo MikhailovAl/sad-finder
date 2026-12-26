@@ -1,0 +1,75 @@
+<p align="center">
+  <img src="images/happy.png" width="160" alt="The usual smiling Finder icon"><img src="images/arrow.svg" width="80" alt="becomes"><img src="images/sad.png" width="160" alt="The same Finder icon with a frown">
+</p>
+
+<h1 align="center">sad-finder</h1>
+
+<p align="center">Finder is sad with you until you find a job.</p>
+
+<p align="center">
+  <a href="https://github.com/MikhailovAl/sad-finder/releases/latest/download/SadFinder.zip"><b>Download for macOS 26</b></a>
+</p>
+
+A tiny menu bar app that makes the Finder icon in your Dock sad. Its menu has no Quit button, only **I found a job!** Click it, Finder smiles again, and the app closes.
+
+While you search, the menu counts the time and shows a short kind message. There are 25 of them, and they change twice a day.
+
+## Settings
+
+<p align="center"><img src="images/settings.png" width="380" alt="Settings: the start date, open at login, show in menu bar, and the I found a job button"></p>
+
+Set the date you started looking, open the app at login, or hide the menu bar icon. If the icon is hidden, open Sad Finder again to get back to the settings.
+
+## Install
+
+1. Download and unzip [SadFinder.zip](https://github.com/MikhailovAl/sad-finder/releases/latest/download/SadFinder.zip), then move **Sad Finder** to Applications.
+2. Open it. macOS will say it could not verify the app. Click **Done**.
+3. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. You only do this once.
+
+macOS shows this warning because the app is not notarized: that needs a paid Apple Developer account. If you would rather not click through it, build the app yourself.
+
+### Build it yourself
+
+An app built on your own Mac opens without the warning. You need the Xcode command line tools.
+
+```bash
+git clone https://github.com/MikhailovAl/sad-finder.git
+cd sad-finder
+./build.sh
+open "dist/Sad Finder.app"
+```
+
+## Is it safe?
+
+The code is short, so you can check for yourself.
+
+- It makes no network requests.
+- It asks for no permissions.
+- It does not change system files or your Finder.
+- It saves only the date you started and whether to show the menu bar icon.
+- It opens at login only if you turn that on.
+
+| File | What it does |
+|---|---|
+| [`SadIcon.swift`](Sources/SadIcon.swift) | Takes the Finder icon from your Mac and turns the smile upside down |
+| [`DockTile.swift`](Sources/DockTile.swift) | Sends the new image to the Dock |
+| [`AppDelegate.swift`](Sources/AppDelegate.swift) | The menu, and the timer that keeps Finder sad |
+| [`JobSearch.swift`](Sources/JobSearch.swift) | The start date, the counter and the messages |
+| [`SettingsView.swift`](Sources/SettingsView.swift) | The settings window |
+| [`AppIcon.swift`](Sources/AppIcon.swift) | Draws the app's own icon |
+
+## How it works
+
+When an app changes its own Dock icon, macOS sends the Dock an image and the number of the running app. sad-finder sends the same message with Finder's number. The Dock draws the icon itself, so it moves with every Dock animation.
+
+## Known limits
+
+- Tested only on macOS 26.2, on Apple silicon, with the default icon style.
+- The Dock message is not documented by Apple, so a macOS update can break it.
+- If the app crashes or is force quit, Finder stays sad. Run `killall Dock` to bring the smile back.
+
+## License
+
+[MIT](LICENSE) © 2026 Alexei Mikhailov
+
+The license covers the code. The Finder icon belongs to Apple and appears above only to show what the app does. This project is not affiliated with Apple.

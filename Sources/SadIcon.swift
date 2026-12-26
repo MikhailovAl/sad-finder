@@ -23,15 +23,33 @@ struct Smile {
     let halfWidth: Double
     let cornerY: Double
     let bottomY: Double
+    /// How far below the curve the smile and its shadow reach.
+    let reachBelow: Int
+    /// Where the edge of the white half of the face is at a given height. Nil when the edge is vertical.
+    let faceEdge: ((Double) -> Double)?
     private let points: [CGPoint]
 
-    /// macOS 26
-    static let current = Smile(centerX: 497.5, halfWidth: 230.5, cornerY: 646, controlX: 104, controlDepth: 129.3)
     /// macOS 15
-    static let classic = Smile(centerX: 512, halfWidth: 238, cornerY: 656.5, controlX: 148, controlDepth: 130)
+    static let sequoia = Smile(centerX: 512, halfWidth: 238, cornerY: 656.5, controlX: 148, controlDepth: 130)
+    /// macOS 26
+    static let tahoe = Smile(centerX: 497.5, halfWidth: 230.5, cornerY: 646, controlX: 104, controlDepth: 129.3)
+    /// macOS 27
+    static let goldenGate = Smile(
+        centerX: 497.75, halfWidth: 215.2, cornerY: 652.4, controlX: 91.4, controlDepth: 106.4, reachBelow: 80,
+        faceEdge: { y in
+            let t = (y - 684) / 104
+            return 524 + 11.4 * t + 10.6 * t * t
+        })
+
+    static let all = [tahoe, sequoia, goldenGate]
 
     /// A symmetric cubic Bézier curve from corner to corner.
-    private init(centerX: Double, halfWidth: Double, cornerY: Double, controlX: Double, controlDepth: Double) {
+    private init(
+        centerX: Double, halfWidth: Double, cornerY: Double, controlX: Double, controlDepth: Double,
+        reachBelow: Int = 52, faceEdge: ((Double) -> Double)? = nil
+    ) {
+        self.reachBelow = reachBelow
+        self.faceEdge = faceEdge
         self.centerX = centerX
         self.halfWidth = halfWidth
         self.cornerY = cornerY
@@ -76,7 +94,7 @@ enum SadIcon {
         let original = Bitmap.draw { finder.draw(in: canvas) }
         let result = Bitmap.draw { finder.draw(in: canvas) }
         guard let source = original.bitmapData, let target = result.bitmapData,
-            let smile = [Smile.current, .classic].first(where: { matches($0, in: source) })
+            let smile = Smile.all.first(where: { matches($0, in: source) })
         else { return nil }
 
         erase(smile, from: source, to: target)
@@ -111,16 +129,27 @@ enum SadIcon {
         for x in columns(of: smile) {
             let y = Int(smile.y(atX: Double(x)))
             let top = y - 48
-            let bottom = y + 52
+            let bottom = y + smile.reachBelow
             for y in top...bottom {
                 let mix = Double(y - top) / Double(bottom - top)
+                let topX = x + slant(of: smile, atX: x, from: y, to: top)
+                let bottomX = x + slant(of: smile, atX: x, from: y, to: bottom)
                 for channel in 0..<3 {
-                    let above = Double(source[offset(x, top, channel)])
-                    let below = Double(source[offset(x, bottom, channel)])
+                    let above = Double(source[offset(topX, top, channel)])
+                    let below = Double(source[offset(bottomX, bottom, channel)])
                     target[offset(x, y, channel)] = UInt8(above * (1 - mix) + below * mix)
                 }
             }
         }
+    }
+
+    /// How far to move sideways between two heights to stay on the same side of the edge of the face.
+    /// Fades out away from the edge.
+    private static func slant(of smile: Smile, atX x: Int, from y: Int, to otherY: Int) -> Int {
+        guard let edge = smile.faceEdge else { return 0 }
+        let distance = abs(Double(x) - edge(Double(y)))
+        let weight = max(0, min(1, 2 - distance / 50))
+        return Int(((edge(Double(otherY)) - edge(Double(y))) * weight).rounded())
     }
 
     /// Copies the smile's own pixels back, mirrored top to bottom.

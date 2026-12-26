@@ -4,7 +4,7 @@ import AppKit
 ///
 /// When an app changes its own Dock icon, AppKit sends the Dock a Mach message with a bitmap and the app's
 /// process serial number. This sends the same message with the number of another app. The message is not
-/// documented by Apple. macOS 15 and macOS 26 expect different bitmaps, see `BitmapFormat`.
+/// documented by Apple. macOS 15 and later versions expect different bitmaps, see `BitmapFormat`.
 enum DockTile {
     private static let setBitmapMessage: Int32 = 96539
     private static let removeBitmapMessage: Int32 = 96540

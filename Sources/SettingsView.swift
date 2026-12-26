@@ -5,6 +5,9 @@ struct SettingsView: View {
     let menuBarItemChanged: () -> Void
     let foundJob: () -> Void
 
+    private static let coffeeURL = URL(string: "https://ko-fi.com/mikhailov_al")!
+
+    @Environment(\.openURL) private var openURL
     @AppStorage(JobSearch.showsMenuBarItemKey) private var showsMenuBarItem = true
     @State private var startDate = JobSearch.startDate
     @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
@@ -36,8 +39,11 @@ struct SettingsView: View {
             }
 
             Section {
-                Button(localized("I found a job!", "Я нашёл работу!"), action: foundJob)
-                    .frame(maxWidth: .infinity)
+                HStack {
+                    Button(localized("I found a job!", "Я нашёл работу!"), action: foundJob)
+                    Button(localized("Buy me a coffee ↗", "Угостить кофе ↗")) { openURL(Self.coffeeURL) }
+                }
+                .frame(maxWidth: .infinity)
             } footer: {
                 Text(JobSearch.encouragement())
             }

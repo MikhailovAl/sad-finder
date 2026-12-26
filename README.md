@@ -7,7 +7,13 @@
 <p align="center">Finder is sad with you until you find a job.</p>
 
 <p align="center">
-  <a href="https://github.com/MikhailovAl/sad-finder/releases/latest/download/SadFinder.zip"><b>Download for macOS 26</b></a>
+  <a href="https://github.com/MikhailovAl/sad-finder/actions/workflows/test.yml"><img src="https://github.com/MikhailovAl/sad-finder/actions/workflows/test.yml/badge.svg?branch=main" alt="Test status"></a>
+  <a href="https://github.com/MikhailovAl/sad-finder/releases/latest"><img src="https://img.shields.io/github/v/release/MikhailovAl/sad-finder" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/MikhailovAl/sad-finder" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/MikhailovAl/sad-finder/releases/latest/download/SadFinder.zip"><b>Download for macOS 15 and 26</b></a>
 </p>
 
 A tiny menu bar app that makes the Finder icon in your Dock sad. Its menu has no Quit button, only **I found a job!** Click it, Finder smiles again, and the app closes.
@@ -43,7 +49,7 @@ open dist/sad-finder.app
 
 The code is short, so you can check for yourself.
 
-- It makes no network requests.
+- It makes no network requests. The coffee button only opens a page in your browser.
 - It asks for no permissions.
 - It does not change system files or your Finder.
 - It saves only the date you started and whether to show the menu bar icon.
@@ -62,11 +68,23 @@ The code is short, so you can check for yourself.
 
 When an app changes its own Dock icon, macOS sends the Dock an image and the number of the running app. sad-finder sends the same message with Finder's number. The Dock draws the icon itself, so it moves with every Dock animation.
 
-## Known limits
+## Compatibility
 
-- Tested only on macOS 26.2, on Apple silicon, with the default icon style.
-- The Dock message is not documented by Apple, so a macOS update can break it.
-- If the app crashes or is force quit, Finder stays sad. Run `killall Dock` to bring the smile back.
+| macOS | Apple silicon | Intel |
+|---|---|---|
+| 26 Tahoe | ✅ Tested | ✅ Dock icon change tested |
+| 15 Sequoia | ✅ Tested | ✅ Tested |
+| 14 and earlier | Not supported | Not supported |
+
+Every change is [tested on real macOS 15 and 26](https://github.com/MikhailovAl/sad-finder/actions/workflows/test.yml): the test opens the app, checks on a screenshot that the Finder icon has changed, quits the app and checks that the smile is back.
+
+**If Finder stays sad** after a crash or a force quit, run `killall Dock`.
+
+**If a new macOS changes the Finder icon** so that the app cannot find the smile, it tells you and quits. The Dock message is not documented by Apple, so a future update may need a new version of the app.
+
+## Buy me a coffee
+
+The app is free. If it made you smile, or Finder at least, you can [buy me a coffee on Ko-fi](https://ko-fi.com/mikhailov_al).
 
 ## License
 

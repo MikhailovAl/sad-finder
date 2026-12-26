@@ -1,0 +1,34 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dock:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, name: "macOS 15, Apple silicon" }
+          - { os: macos-15-intel, name: "macOS 15, Intel" }
+          - { os: macos-26, name: "macOS 26, Apple silicon" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: ./build.sh
+      - name: Finder gets sad, then smiles again
+        run: Tests/dock-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots ${{ matrix.os }}
+          path: shots/*.png

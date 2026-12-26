@@ -14,7 +14,7 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$iconset" dist
 # Universal binary
 pids=()
 for arch in arm64 x86_64; do
-  swiftc -O -swift-version 5 -target "$arch-apple-macos26.0" -module-name SadFinder Sources/*.swift -o "$build/$arch" &
+  swiftc -O -swift-version 5 -target "$arch-apple-macos15.0" -module-name SadFinder Sources/*.swift -o "$build/$arch" &
   pids+=($!)
 done
 for pid in "${pids[@]}"; do wait "$pid"; done

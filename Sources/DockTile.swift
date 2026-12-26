@@ -4,30 +4,54 @@ import AppKit
 ///
 /// When an app changes its own Dock icon, AppKit sends the Dock a Mach message with a bitmap and the app's
 /// process serial number. This sends the same message with the number of another app. The message is not
-/// documented by Apple; its layout was checked on macOS 26.2.
+/// documented by Apple. macOS 15 and macOS 26 expect different bitmaps, see `BitmapFormat`.
 enum DockTile {
     private static let setBitmapMessage: Int32 = 96539
     private static let removeBitmapMessage: Int32 = 96540
     private static let timeout: mach_msg_timeout_t = 2000
-    /// Half-float RGBA, premultiplied alpha, little-endian.
-    private static let bitmapInfo: UInt32 = 0x1101
+
+    /// The bitmap that AppKit itself sends on this version of macOS.
+    private struct BitmapFormat {
+        let bitsPerComponent: Int
+        let colorSpace: CGColorSpace
+        let bitmapInfo: UInt32
+        /// macOS 26 added an argument that says the image already looks like a system icon.
+        let hasIconServicesFlag: Bool
+
+        static var current: BitmapFormat {
+            if #available(macOS 26, *) {
+                // Half-float RGBA, premultiplied alpha, little-endian.
+                BitmapFormat(
+                    bitsPerComponent: 16, colorSpace: CGColorSpace(name: CGColorSpace.extendedDisplayP3)!,
+                    bitmapInfo: 0x1101, hasIconServicesFlag: true)
+            } else {
+                // 8-bit BGRA, premultiplied alpha.
+                BitmapFormat(
+                    bitsPerComponent: 8, colorSpace: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: 0x2002, hasIconServicesFlag: false)
+            }
+        }
+    }
 
     static func setImage(_ image: CGImage, of pid: pid_t) -> Bool {
+        let format = BitmapFormat.current
         let size = 256
-        let bytesPerRow = size * 8
+        let bytesPerRow = size * 4 * format.bitsPerComponent / 8
         let byteCount = UInt32(bytesPerRow * size)
         guard let serialNumber = processSerialNumber(of: pid),
-            let colorSpace = CGColorSpace(name: CGColorSpace.extendedDisplayP3),
             let context = CGContext(
-                data: nil, width: size, height: size, bitsPerComponent: 16, bytesPerRow: bytesPerRow,
-                space: colorSpace, bitmapInfo: bitmapInfo),
+                data: nil, width: size, height: size, bitsPerComponent: format.bitsPerComponent,
+                bytesPerRow: bytesPerRow, space: format.colorSpace, bitmapInfo: format.bitmapInfo),
             let pixels = context.data
         else { return false }
         context.interpolationQuality = .high
         context.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
 
+        var arguments = [UInt32(size), UInt32(bytesPerRow), format.bitmapInfo, byteCount]
+        if format.hasIconServicesFlag { arguments.insert(1, at: 0) }
+
         return withExtendedLifetime(context) {
-            send(setBitmapMessage, byteCount: 80, hasMemory: true) { message in
+            send(setBitmapMessage, byteCount: 60 + arguments.count * 4, hasMemory: true) { message in
                 // One out-of-line memory descriptor: the pixels.
                 message.storeBytes(of: 1, toByteOffset: 24, as: UInt32.self)
                 message.storeBytes(of: UInt64(UInt(bitPattern: pixels)), toByteOffset: 28, as: UInt64.self)
@@ -36,11 +60,9 @@ enum DockTile {
                 // The arguments.
                 message.storeBytes(of: NDR_record, toByteOffset: 44, as: NDR_record_t.self)
                 message.storeBytes(of: serialNumber, toByteOffset: 52, as: UInt64.self)
-                message.storeBytes(of: 1, toByteOffset: 60, as: UInt32.self)  // Uses Icon Services
-                message.storeBytes(of: UInt32(size), toByteOffset: 64, as: UInt32.self)
-                message.storeBytes(of: UInt32(bytesPerRow), toByteOffset: 68, as: UInt32.self)
-                message.storeBytes(of: bitmapInfo, toByteOffset: 72, as: UInt32.self)
-                message.storeBytes(of: byteCount, toByteOffset: 76, as: UInt32.self)
+                for (index, argument) in arguments.enumerated() {
+                    message.storeBytes(of: argument, toByteOffset: 60 + index * 4, as: UInt32.self)
+                }
             }
         }
     }

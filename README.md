@@ -22,9 +22,17 @@ While you search, the menu counts the time and shows a short kind message. There
 
 ## Settings
 
-<p align="center"><img src="images/settings.png" width="380" alt="Settings: the start date, open at login, show in menu bar, and the I found a job button"></p>
+<p align="center"><img src="images/modes.png" alt="Three settings windows, one for each mode: until I find a job, on weekdays, during working hours"></p>
 
-Set the date you started looking, open the app at login, or hide the menu bar icon. If the icon is hidden, open sad-finder again to get back to the settings.
+Choose when Finder is sad:
+
+- **Until I find a job.** Finder is sad every day, and the menu counts the time since the date you set.
+- **On weekdays.** Finder smiles on the weekend and gets sad again on Monday.
+- **During working hours.** Finder smiles when your workday ends. You set the hours.
+
+The last two are for people who already have a job, so the menu has **Quit Sad Finder** in place of **I found a job!**
+
+You can also open the app at login or hide the menu bar icon. If the icon is hidden, open sad-finder again to get back to the settings.
 
 ## Install
 

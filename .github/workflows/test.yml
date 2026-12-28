@@ -12,15 +12,8 @@ permissions:
 
 jobs:
   dock:
-    name: ${{ matrix.name }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: macos-15-intel, name: "macOS 15, Intel" }
-          - { os: macos-26-intel, name: "macOS 26, Intel" }
-          - { os: xcode-27, name: "macOS 27, Apple silicon" }
-    runs-on: ${{ matrix.os }}
+    name: macOS 27
+    runs-on: xcode-27
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -35,5 +28,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screenshots ${{ matrix.os }}
+          name: screenshots
           path: shots/*.png

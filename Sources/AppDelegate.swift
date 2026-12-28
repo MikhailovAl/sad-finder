@@ -11,7 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var settingsWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        JobSearch.registerDefaults()
+        let isFirstLaunch = JobSearch.registerDefaults()
 
         sadIcon = SadIcon.render()?.cgImage
         guard sadIcon != nil else {
@@ -35,6 +35,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(themeChanged),
             name: Notification.Name("AppleInterfaceThemeChangedNotification"), object: nil)
+
+        // The menu bar icon is easy to miss, so show that the app has started.
+        if isFirstLaunch { showSettings() }
     }
 
     /// Opening the app again is the way back to the settings when the menu bar icon is hidden.

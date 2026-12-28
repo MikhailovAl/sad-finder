@@ -32,18 +32,25 @@ Set the date you started looking, open the app at login, or hide the menu bar ic
 2. Open it. macOS will say it could not verify the app. Click **Done**.
 3. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. You only do this once.
 
+On the first launch the settings open, so you can set the date you started looking. After that, look for ☹︎ in the menu bar.
+
 macOS shows this warning because the app is not notarized: that needs a paid Apple Developer account. If you would rather not click through it, build the app yourself.
 
 ### Build it yourself
 
-An app built on your own Mac opens without the warning. You need the Xcode command line tools.
+An app built on your own Mac opens without the warning. You need the Xcode command line tools. If you do not have them, run `xcode-select --install` first.
 
 ```bash
 git clone https://github.com/MikhailovAl/sad-finder.git
 cd sad-finder
 ./build.sh
-open dist/sad-finder.app
+cp -R dist/sad-finder.app /Applications/
+open /Applications/sad-finder.app
 ```
+
+### Uninstall
+
+Click **I found a job!** in the menu or in the settings. Finder smiles again, and the app forgets its settings, stops opening at login and closes. Then move **sad-finder** from Applications to the Trash.
 
 ## Is it safe?
 

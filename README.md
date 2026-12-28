@@ -64,7 +64,6 @@ Click **I found a job!** in the menu or in the settings. Finder smiles again, an
 
 The code is short, so you can check for yourself.
 
-- It makes no network requests. The coffee button only opens a page in your browser.
 - It asks for no permissions.
 - It does not change system files or your Finder.
 - It saves only your settings, such as the date you started.

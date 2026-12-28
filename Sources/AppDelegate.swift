@@ -27,7 +27,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
         updateMenuBarItem()
 
-        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.updateFinder() }
+        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
+            self?.updateFinder()
+            Updates.checkIfDue()
+        }
         timer.tolerance = 1
         RunLoop.main.add(timer, forMode: .common)
         updateFinder()
@@ -102,6 +105,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(withTitle: schedule.summary(), action: nil, keyEquivalent: "")
         }
         menu.addItem(.separator())
+        if let version = Updates.available {
+            menu.addItem(withTitle: Updates.title(for: version), action: #selector(openUpdate), keyEquivalent: "")
+                .target = self
+        }
         menu.addItem(
             withTitle: localized("Settings…", "Настройки…"), action: #selector(showSettings), keyEquivalent: ","
         ).target = self
@@ -116,6 +123,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 action: #selector(NSApplication.terminate), keyEquivalent: "q"
             ).target = NSApp
         }
+    }
+
+    @objc private func openUpdate() {
+        NSWorkspace.shared.open(Updates.pageURL)
     }
 
     private func updateMenuBarItem() {

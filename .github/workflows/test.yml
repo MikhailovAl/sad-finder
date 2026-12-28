@@ -19,8 +19,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Finder is sad on schedule
         run: |
-          swiftc -parse-as-library Sources/Schedule.swift Sources/JobSearch.swift Tests/ScheduleTest.swift -o "$RUNNER_TEMP/schedule-test"
+          swiftc -parse-as-library Sources/{Schedule,JobSearch,Updates}.swift Tests/ScheduleTest.swift -o "$RUNNER_TEMP/schedule-test"
           "$RUNNER_TEMP/schedule-test"
+      - name: A newer version is found
+        run: |
+          swiftc -parse-as-library Sources/{Schedule,JobSearch,Updates}.swift Tests/UpdatesTest.swift -o "$RUNNER_TEMP/updates-test"
+          "$RUNNER_TEMP/updates-test"
       - name: Build
         run: ./build.sh
       - name: Finder gets sad, then smiles again

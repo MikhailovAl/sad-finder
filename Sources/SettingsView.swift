@@ -13,6 +13,8 @@ struct SettingsView: View {
     @AppStorage(Schedule.modeKey) private var mode = Schedule.Mode.jobSearch
     @AppStorage(Schedule.workStartKey) private var workStart = 9 * 60
     @AppStorage(Schedule.workEndKey) private var workEnd = 18 * 60
+    @AppStorage(Updates.isEnabledKey) private var checksForUpdates = true
+    @AppStorage(Updates.latestVersionKey) private var latestVersion = ""
     @State private var startDate = JobSearch.startDate
     @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
@@ -51,6 +53,11 @@ struct SettingsView: View {
                     .onChange(of: opensAtLogin) { updateLoginItem() }
                 Toggle(localized("Show in menu bar", "Показывать в строке меню"), isOn: $showsMenuBarItem)
                     .onChange(of: showsMenuBarItem) { menuBarItemChanged() }
+                Toggle(localized("Check for updates", "Проверять обновления"), isOn: $checksForUpdates)
+                // `latestVersion` is read here so that the button appears as soon as a check finds a new version.
+                if !latestVersion.isEmpty, let version = Updates.available {
+                    Button(Updates.title(for: version)) { openURL(Updates.pageURL) }
+                }
             } footer: {
                 Text(
                     loginError

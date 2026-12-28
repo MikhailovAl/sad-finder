@@ -9,29 +9,35 @@ shots=${1:-shots}
 mkdir -p "$shots"
 swiftc -O Tests/CompareDock.swift -o "$shots/compare"
 
+# Takes screenshots until the icon is as expected, for up to 20 seconds.
+expect() {
+  local name=$1 expected=$2
+  for _ in {1..20}; do
+    screencapture -x "$shots/$name.png"
+    if "$shots/compare" "$shots/before.png" "$shots/$name.png" "$expected" >/dev/null; then
+      echo "ok   $name"
+      return
+    fi
+    sleep 1
+  done
+  echo "FAIL $name"
+  exit 1
+}
+
 screencapture -x "$shots/before.png"
 defaults write $app mode jobSearch
 open dist/sad-finder.app
-sleep 10
-screencapture -x "$shots/sad.png"
+expect sad different
 
 # Working hours that start in two hours, so it is not working time now, whatever the day.
 now=$((10#$(date +%H) * 60 + 10#$(date +%M)))
 defaults write $app workStart -int $(((now + 120) % 1440))
 defaults write $app workEnd -int $(((now + 180) % 1440))
 defaults write $app mode workingHours
-sleep 10
-screencapture -x "$shots/after-work.png"
+expect after-work same
 
 defaults write $app mode jobSearch
-sleep 10
-screencapture -x "$shots/sad-again.png"
+expect sad-again different
 
 osascript -e "tell application id \"$app\" to quit"
-sleep 3
-screencapture -x "$shots/after.png"
-
-"$shots/compare" "$shots/before.png" "$shots/sad.png" different
-"$shots/compare" "$shots/before.png" "$shots/after-work.png" same
-"$shots/compare" "$shots/before.png" "$shots/sad-again.png" different
-"$shots/compare" "$shots/before.png" "$shots/after.png" same
+expect after same

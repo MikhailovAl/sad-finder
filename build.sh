@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds sad-finder.app and SadFinder.zip in dist/.
-# Set SIGN_ID to sign with your own certificate.
+# Set SIGN_ID to sign with your own certificate, or ARCHS to build for one architecture only.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -12,13 +12,14 @@ iconset="$build/AppIcon.iconset"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$iconset" dist
 
 # Universal binary
+read -ra archs <<<"${ARCHS:-arm64 x86_64}"
 pids=()
-for arch in arm64 x86_64; do
+for arch in "${archs[@]}"; do
   swiftc -O -swift-version 5 -target "$arch-apple-macos15.0" -module-name SadFinder Sources/*.swift -o "$build/$arch" &
   pids+=($!)
 done
 for pid in "${pids[@]}"; do wait "$pid"; done
-lipo -create "$build/arm64" "$build/x86_64" -output "$binary"
+lipo -create "${archs[@]/#/$build/}" -output "$binary"
 
 # Icon
 "$binary" --render-app-icon "$build/icon.png"

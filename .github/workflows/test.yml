@@ -3,9 +3,14 @@ name: Test
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'images/**']
+    paths: ['Sources/**', 'Tests/**', build.sh, .github/workflows/test.yml]
   pull_request:
   workflow_dispatch:
+
+# A new commit replaces the run that is still waiting.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -26,11 +31,11 @@ jobs:
           swiftc -parse-as-library Sources/{Schedule,JobSearch,Updates}.swift Tests/UpdatesTest.swift -o "$RUNNER_TEMP/updates-test"
           "$RUNNER_TEMP/updates-test"
       - name: Build
-        run: ./build.sh
+        run: ARCHS=arm64 ./build.sh
       - name: Finder gets sad, then smiles again
         run: Tests/dock-test.sh
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: screenshots
           path: shots/*.png

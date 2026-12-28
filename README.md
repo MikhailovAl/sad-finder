@@ -28,11 +28,19 @@ Set the date you started looking, open the app at login, or hide the menu bar ic
 
 ## Install
 
+The easiest way is to send this link to your favorite AI agent, one that can run commands on your Mac, and ask it to install the app:
+
+```
+https://github.com/MikhailovAl/sad-finder
+```
+
+### Install it yourself
+
 1. Download and unzip [SadFinder.zip](https://github.com/MikhailovAl/sad-finder/releases/latest/download/SadFinder.zip), then move **sad-finder** to Applications.
 2. Open it. macOS will say it could not verify the app. Click **Done**.
 3. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. You only do this once.
 
-On the first launch the settings open, so you can set the date you started looking. After that, look for ☹︎ in the menu bar.
+On the first launch the settings open, so you can set the date you started looking. Turn on **Open at login** there too, or Finder will be happy again after a restart. After that, look for ☹︎ in the menu bar.
 
 macOS shows this warning because the app is not notarized: that needs a paid Apple Developer account. If you would rather not click through it, build the app yourself.
 

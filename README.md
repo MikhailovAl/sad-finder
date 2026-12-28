@@ -67,7 +67,7 @@ The code is short, so you can check for yourself.
 - It makes no network requests. The coffee button only opens a page in your browser.
 - It asks for no permissions.
 - It does not change system files or your Finder.
-- It saves only the date you started and whether to show the menu bar icon.
+- It saves only your settings, such as the date you started.
 - It opens at login only if you turn that on.
 
 | File | What it does |
@@ -76,6 +76,7 @@ The code is short, so you can check for yourself.
 | [`DockTile.swift`](Sources/DockTile.swift) | Sends the new image to the Dock |
 | [`AppDelegate.swift`](Sources/AppDelegate.swift) | The menu, and the timer that keeps Finder sad |
 | [`JobSearch.swift`](Sources/JobSearch.swift) | The start date, the counter and the messages |
+| [`Schedule.swift`](Sources/Schedule.swift) | When Finder is sad |
 | [`SettingsView.swift`](Sources/SettingsView.swift) | The settings window |
 | [`AppIcon.swift`](Sources/AppIcon.swift) | Draws the app's own icon |
 

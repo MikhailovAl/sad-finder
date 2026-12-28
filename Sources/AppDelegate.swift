@@ -2,11 +2,12 @@ import AppKit
 import ServiceManagement
 import SwiftUI
 
-/// The menu bar item, and the timer that keeps Finder sad.
+/// The menu bar item, and the timer that keeps Finder sad while the schedule says so.
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private var sadIcon: CGImage?
     private var knownProcesses: [pid_t] = []
+    private var isSad: Bool?
     private var sendsLeft = 0
     private var settingsWindow: NSWindow?
 
@@ -23,14 +24,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.title = "☹︎"
         statusItem.menu = menu
         updateMenuBarItem()
 
-        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.keepFinderSad() }
+        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in self?.updateFinder() }
         timer.tolerance = 1
         RunLoop.main.add(timer, forMode: .common)
-        keepFinderSad()
+        updateFinder()
 
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(themeChanged),
@@ -55,7 +55,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: - Dock icon
 
     /// The Dock forgets the image when it or Finder restarts, so send it again when either process changes.
-    private func keepFinderSad() {
+    private func updateFinder() {
+        let shouldBeSad = Schedule.current.isSad()
+        if isSad != shouldBeSad {
+            isSad = shouldBeSad
+            sendsLeft = 3
+            statusItem.button?.title = shouldBeSad ? "☹︎" : "☺︎"
+        }
+
         guard let sadIcon, let dock = processID(of: "com.apple.dock"),
             let finder = processID(of: "com.apple.finder")
         else { return }
@@ -64,7 +71,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             knownProcesses = [dock, finder]
             sendsLeft = 3  // A Dock that has just started may miss the first message.
         }
-        if sendsLeft > 0, DockTile.setImage(sadIcon, of: finder) {
+        guard sendsLeft > 0 else { return }
+        if shouldBeSad ? DockTile.setImage(sadIcon, of: finder) : DockTile.restoreImage(of: finder) {
             sendsLeft -= 1
         }
     }
@@ -85,15 +93,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        menu.addItem(withTitle: JobSearch.summary(from: JobSearch.startDate), action: nil, keyEquivalent: "")
-        menu.addItem(withTitle: JobSearch.encouragement(), action: nil, keyEquivalent: "")
+        let schedule = Schedule.current
+        let isJobSearch = schedule.mode == .jobSearch
+        if isJobSearch {
+            menu.addItem(withTitle: JobSearch.summary(from: JobSearch.startDate), action: nil, keyEquivalent: "")
+            menu.addItem(withTitle: JobSearch.encouragement(), action: nil, keyEquivalent: "")
+        } else {
+            menu.addItem(withTitle: schedule.summary(), action: nil, keyEquivalent: "")
+        }
         menu.addItem(.separator())
         menu.addItem(
             withTitle: localized("Settings…", "Настройки…"), action: #selector(showSettings), keyEquivalent: ","
         ).target = self
-        menu.addItem(
-            withTitle: localized("I found a job!", "Я нашёл работу!"), action: #selector(foundJob), keyEquivalent: ""
-        ).target = self
+        if isJobSearch {
+            menu.addItem(
+                withTitle: localized("I found a job!", "Я нашёл работу!"), action: #selector(foundJob),
+                keyEquivalent: ""
+            ).target = self
+        } else {
+            menu.addItem(
+                withTitle: localized("Quit Sad Finder", "Завершить Sad Finder"),
+                action: #selector(NSApplication.terminate), keyEquivalent: "q"
+            ).target = NSApp
+        }
     }
 
     private func updateMenuBarItem() {
@@ -105,6 +127,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func showSettings() {
         if settingsWindow == nil {
             let view = SettingsView(
+                scheduleChanged: { [weak self] in self?.updateFinder() },
                 menuBarItemChanged: { [weak self] in self?.updateMenuBarItem() },
                 foundJob: { [weak self] in self?.foundJob() })
             let window = NSWindow(contentViewController: NSHostingController(rootView: view))

@@ -25,6 +25,10 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+      - name: Finder is sad on schedule
+        run: |
+          swiftc -parse-as-library Sources/Schedule.swift Sources/JobSearch.swift Tests/ScheduleTest.swift -o "$RUNNER_TEMP/schedule-test"
+          "$RUNNER_TEMP/schedule-test"
       - name: Build
         run: ./build.sh
       - name: Finder gets sad, then smiles again

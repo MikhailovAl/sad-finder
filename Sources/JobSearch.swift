@@ -9,14 +9,16 @@ enum JobSearch {
     static func registerDefaults() -> Bool {
         let defaults = UserDefaults.standard
         defaults.register(defaults: [showsMenuBarItemKey: true])
+        defaults.register(defaults: Schedule.defaults)
         guard defaults.object(forKey: startDateKey) == nil else { return false }
         defaults.set(Date(), forKey: startDateKey)
         return true
     }
 
     static func forget() {
-        UserDefaults.standard.removeObject(forKey: startDateKey)
-        UserDefaults.standard.removeObject(forKey: showsMenuBarItemKey)
+        for key in [startDateKey, showsMenuBarItemKey] + Schedule.keys {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
     }
 
     static var startDate: Date {

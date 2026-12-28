@@ -2,6 +2,7 @@ import ServiceManagement
 import SwiftUI
 
 struct SettingsView: View {
+    let scheduleChanged: () -> Void
     let menuBarItemChanged: () -> Void
     let foundJob: () -> Void
 
@@ -9,6 +10,9 @@ struct SettingsView: View {
 
     @Environment(\.openURL) private var openURL
     @AppStorage(JobSearch.showsMenuBarItemKey) private var showsMenuBarItem = true
+    @AppStorage(Schedule.modeKey) private var mode = Schedule.Mode.jobSearch
+    @AppStorage(Schedule.workStartKey) private var workStart = 9 * 60
+    @AppStorage(Schedule.workEndKey) private var workEnd = 18 * 60
     @State private var startDate = JobSearch.startDate
     @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
@@ -16,14 +20,31 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                DatePicker(
-                    localized("Looking for a job since", "Ищу работу с"),
-                    selection: $startDate, in: ...Date(), displayedComponents: .date
-                )
-                .onChange(of: startDate) { JobSearch.startDate = startDate }
+                Picker(localized("Finder is sad", "Finder грустит"), selection: $mode) {
+                    ForEach(Schedule.Mode.allCases, id: \.self) { Text($0.title) }
+                }
+                if mode == .jobSearch {
+                    DatePicker(
+                        localized("Looking for a job since", "Ищу работу с"),
+                        selection: $startDate, in: ...Date(), displayedComponents: .date
+                    )
+                    .onChange(of: startDate) { JobSearch.startDate = startDate }
+                }
+                if mode == .workingHours {
+                    DatePicker(
+                        localized("Work starts at", "Начало работы"),
+                        selection: time($workStart), displayedComponents: .hourAndMinute)
+                    DatePicker(
+                        localized("Work ends at", "Конец работы"),
+                        selection: time($workEnd), displayedComponents: .hourAndMinute)
+                }
             } footer: {
-                Text(JobSearch.summary(from: startDate))
+                Text(
+                    mode == .jobSearch
+                        ? JobSearch.summary(from: startDate)
+                        : Schedule(mode: mode, workStart: workStart, workEnd: workEnd).summary())
             }
+            .onChange(of: [mode.rawValue, "\(workStart)", "\(workEnd)"]) { scheduleChanged() }
 
             Section {
                 Toggle(localized("Open at login", "Запускать при входе"), isOn: $opensAtLogin)
@@ -40,17 +61,34 @@ struct SettingsView: View {
 
             Section {
                 HStack {
-                    Button(localized("I found a job!", "Я нашёл работу!"), action: foundJob)
+                    if mode == .jobSearch {
+                        Button(localized("I found a job!", "Я нашёл работу!"), action: foundJob)
+                    } else {
+                        Button(localized("Quit Sad Finder", "Завершить Sad Finder")) { NSApp.terminate(nil) }
+                    }
                     Button(localized("Buy me a coffee ↗", "Угостить кофе ↗")) { openURL(Self.coffeeURL) }
                 }
                 .frame(maxWidth: .infinity)
             } footer: {
-                Text(JobSearch.encouragement())
+                if mode == .jobSearch { Text(JobSearch.encouragement()) }
             }
         }
         .formStyle(.grouped)
         .frame(width: 380)
         .fixedSize()
+    }
+
+    /// Shows minutes after midnight as a time.
+    private func time(_ minutes: Binding<Int>) -> Binding<Date> {
+        let calendar = Calendar.current
+        return Binding {
+            calendar.date(
+                bySettingHour: minutes.wrappedValue / 60, minute: minutes.wrappedValue % 60, second: 0, of: Date())
+                ?? Date()
+        } set: { date in
+            let time = calendar.dateComponents([.hour, .minute], from: date)
+            minutes.wrappedValue = (time.hour ?? 0) * 60 + (time.minute ?? 0)
+        }
     }
 
     private func updateLoginItem() {

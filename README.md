@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MikhailovAl/sad-finder/releases/latest/download/SadFinder.zip"><b>Download for macOS 15, 26 and 27</b></a>
+  <a href="https://github.com/MikhailovAl/sad-finder/releases/latest/download/SadFinder.zip"><b>Download for macOS</b></a>
 </p>
 
 A tiny menu bar app that makes the Finder icon in your Dock sad. Its menu has no Quit button, only **I found a job!** Click it, Finder smiles again, and the app closes.
@@ -82,8 +82,6 @@ The code is short, so you can check for yourself.
 ## How it works
 
 When an app changes its own Dock icon, macOS sends the Dock an image and the number of the running app. sad-finder sends the same message with Finder's number. The Dock draws the icon itself, so it moves with every Dock animation.
-
-[Tested](https://github.com/MikhailovAl/sad-finder/actions/workflows/test.yml) on macOS 15 Sequoia, macOS 26 Tahoe and macOS 27 Golden Gate.
 
 If Finder stays sad after a crash, run `killall Dock`.
 

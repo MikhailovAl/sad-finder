@@ -17,9 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, name: "macOS 15, Apple silicon" }
           - { os: macos-15-intel, name: "macOS 15, Intel" }
-          - { os: macos-26, name: "macOS 26, Apple silicon" }
+          - { os: macos-26-intel, name: "macOS 26, Intel" }
           - { os: xcode-27, name: "macOS 27, Apple silicon" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
